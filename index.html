@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&lt;3 Hi! &lt;3</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    cursor: crosshair;
+    font-family: "Courier New", monospace;
+  }
+
+  /* hearts that light up around the cursor */
+  .heart {
+    position: fixed;
+    color: #8b0000;
+    font-weight: bold;
+    pointer-events: none;
+    user-select: none;
+    text-shadow: 0 0 8px #b00000, 0 0 18px #700000;
+    animation: pop 1s ease-out forwards;
+  }
+  @keyframes pop {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(var(--r)); }
+    15%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -80%) scale(1.4) rotate(var(--r)); }
+  }
+
+  /* the "Hi!" made of white hearts */
+  #hi {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+  }
+  #hi .cell {
+    position: absolute;
+    color: #fff;
+    font-weight: bold;
+    font-size: 15px;
+    text-shadow: 0 0 6px #fff, 0 0 16px rgba(255, 255, 255, 0.6);
+  }
+</style>
+</head>
+<body>
+<div id="hi"></div>
+<script>
+  // Letter shapes on a 7-row grid; "X" = one white heart
+  const LETTERS = [
+    // H
+    ["X...X",
+     "X...X",
+     "X...X",
+     "XXXXX",
+     "X...X",
+     "X...X",
+     "X...X"],
+    // i
+    ["X",
+     ".",
+     "X",
+     "X",
+     "X",
+     "X",
+     "X"],
+    // !
+    ["X",
+     "X",
+     "X",
+     "X",
+     "X",
+     ".",
+     "X"]
+  ];
+
+  const CELL_W = 28, CELL_H = 24, LETTER_GAP = 2; // grid cells
+  const hi = document.getElementById("hi");
+
+  let col = 0;
+  for (const rows of LETTERS) {
+    const width = Math.max(...rows.map(r => r.length));
+    rows.forEach((row, r) => {
+      for (let c = 0; c < row.length; c++) {
+        if (row[c] === "X") {
+          const s = document.createElement("span");
+          s.className = "cell";
+          s.textContent = "<3";
+          s.style.left = (col + c) * CELL_W + "px";
+          s.style.top = r * CELL_H + "px";
+          hi.appendChild(s);
+        }
+      }
+    });
+    col += width + LETTER_GAP;
+  }
+  hi.style.width = (col - LETTER_GAP) * CELL_W + "px";
+  hi.style.height = 7 * CELL_H + "px";
+
+  // Spawn dark-red hearts around the cursor
+  let lastSpawn = 0;
+  function spawnHearts(x, y) {
+    const now = performance.now();
+    if (now - lastSpawn < 30) return; // throttle
+    lastSpawn = now;
+    for (let i = 0; i < 2; i++) {
+      const h = document.createElement("span");
+      h.className = "heart";
+      h.textContent = "<3";
+      h.style.left = x + (Math.random() - 0.5) * 80 + "px";
+      h.style.top = y + (Math.random() - 0.5) * 80 + "px";
+      h.style.fontSize = 12 + Math.random() * 18 + "px";
+      h.style.setProperty("--r", (Math.random() * 60 - 30) + "deg");
+      h.addEventListener("animationend", () => h.remove());
+      document.body.appendChild(h);
+    }
+  }
+
+  addEventListener("mousemove", e => spawnHearts(e.clientX, e.clientY));
+  addEventListener("touchmove", e => {
+    const t = e.touches[0];
+    if (t) spawnHearts(t.clientX, t.clientY);
+  }, { passive: true });
+</script>
+</body>
+</html>
